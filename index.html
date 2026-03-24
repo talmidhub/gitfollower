@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaGrowth - Grow Your Instagram Organically</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .dashboard {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+        }
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .tip-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+        }
+        .tip-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .tip-list {
+            list-style: none;
+        }
+        .tip-list li {
+            padding: 10px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #555;
+        }
+        .tip-list li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 InstaGrowth</h1>
+            <p>Organic Instagram Growth Dashboard</p>
+        </div>
+
+        <div class="dashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="currentFollowers">1,247</div>
+                    <div>Current Followers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="growthRate">+12.3%</div>
+                    <div>Weekly Growth</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="engagementRate">4.2%</div>
+                    <div>Engagement Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="optimalPostTime">8:00 PM</div>
+                    <div>Best Post Time</div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Your Instagram Handle:</label>
+                <input type="text" id="username" placeholder="@yourhandle" value="@yourhandle">
+            </div>
+
+            <div class="input-group">
+                <label>Niche/Category:</label>
+                <select id="niche">
+                    <option value="fitness">Fitness</option>
+                    <option value="fashion">Fashion</option>
+                    <option value="food">Food</option>
+                    <option value="travel">Travel</option>
+                    <option value="business">Business</option>
+                    <option value="photography">Photography</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <button class="btn" onclick="analyzeProfile()">🔍 Analyze Profile</button>
+
+            <div class="chart-container" id="growthChart" style="display: none;">
+                <canvas id="growthChartCanvas"></canvas>
+            </div>
+        </div>
+
+        <div class="tips-grid">
+            <div class="tip-card">
+                <div class="tip-title">📱 Content Strategy</div>
+                <ul class="tip-list">
+                    <li>Post 3-5 times per week consistently</li>
+                    <li>Use 9-11 optimal hashtags per post</li>
+                    <li>Create carousel posts (2-10 slides)</li>
+                    <li>Stories daily with polls/stickers</li>
+                    <li>Reels get 22% more engagement</li>
+                </ul>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-title">💬 Engagement Hacks</div>
+                <ul class="tip-list">
+                    <li>Reply to ALL comments within 1 hour</li>
+                    <li>Engage with 50 accounts in your niche daily</li>
+                    <li>Use "First 100" strategy for new posts</li>
+                    <li>DM 20 engaged followers weekly</li>
+                    <li>Collaborate with similar-sized accounts</li>
+                </ul>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-title">⏰ Posting Schedule</div>
+                <ul class="tip-list" id="postingSchedule">
+                    <li>Monday: 8 AM, 6 PM</li>
+                    <li>Tuesday: 9 AM, 7 PM</li>
+                    <li>Wednesday: 7 AM, 8 PM</li>
+                    <li>Thursday: 9 AM, 7 PM</li>
+                    <li>Friday: 5 PM</li>
+                </ul>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-title">🚀 Growth Multipliers</div>
+                <ul class="tip-list">
+                    <li>Profile optimization = 30% more follows</li>
+                    <li>Consistent aesthetic = 25% higher retention</li>
+                    <li>Call-to-actions in captions = 40% more engagement</li>
+                    <li>Weekly analytics review = 2x faster growth</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chart = null;
+
+        function analyzeProfile() {
+            const username = document.getElementById('username').value;
+            const niche = document.getElementById('niche').value;
+            
+            // Simulate analysis
+            setTimeout(() => {
+                updateStats();
+                showGrowthChart();
+                updatePostingSchedule(niche);
+            }, 1500);
+        }
+
+        function updateStats() {
+            document.getElementById('currentFollowers').textContent = '1,847';
+            document.getElementById('growthRate').textContent = '+18.7%';
+            document.getElementById('engagementRate').textContent = '5.1%';
+            document.getElementById('optimalPostTime').textContent = '7:30 PM';
+            
+            document.getElementById('growthChart').style.display = 'block';
+        }
+
+        function showGrowthChart() {
+            const ctx = document.getElementById('growthChartCanvas').getContext('2d');
+            
+            if (chart) chart.destroy();
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+                    datasets: [{
+                        label: 'Followers',
+                        data: [1247, 1350, 1520, 1740, 1847],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function updatePostingSchedule(niche) {
+            const schedule = document.getElementById('postingSchedule');
+            const schedules = {
+                fitness: ['Monday: 6 AM, 6 PM', 'Wednesday: 7 AM', 'Friday: 5 PM', 'Sunday: 9 AM'],
+                fashion: ['Tuesday: 8 AM, 7 PM', 'Thursday: 9 AM', 'Saturday: 11 AM'],
+                food: ['Wednesday: 12 PM', 'Friday: 6 PM', 'Sunday: 1 PM'],
+                travel: ['Thursday: 9 AM', 'Saturday: 10 AM', 'Sunday: 6 PM'],
+                business: ['Monday: 8 AM', 'Wednesday: 9 AM', 'Friday: 7 AM'],
+                photography: ['Tuesday: 7 AM, 6 PM', 'Thursday: 8 AM', 'Saturday: 5 PM'],
+                other: ['Monday: 8 AM, 6 PM', 'Wednesday: 7 AM, 8 PM', 'Friday: 5 PM']
+            };
+            
+            schedule.innerHTML = schedules[niche].map(day => `<li>${day}</li>`).join('');
+        }
+
+        // Initialize
+        document.getElementById('niche').addEventListener('change', function() {
+            updatePostingSchedule(this.value);
+        });
+
+        // Load initial schedule
+        updatePostingSchedule('fitness');
+    </script>
+</body>
+</html>
